@@ -34,7 +34,9 @@ last released semver.
    `ipmi-server/rootfs/app/src/Controller/IpmiController.php`. Do not change
    `config.yaml` `version` from `"dev"`.
 2. Commit and push to `main`.
-3. Publish a GitHub release: tag `vX.Y.Z` (leading `v`), title
+3. Publish a GitHub release: tag `vX.Y.Z` (leading `v` — **no dot** after
+   it: `v.2.7.10` makes the shared deploy strip only the `v` and build
+   the invalid image tag `:.2.7.10`), title
    `home-assistant-addons vX.Y.Z`, description from the new CHANGELOG
    section. Leave "pre-release" unchecked for stable releases.
 4. Deploy builds `:X.Y.Z` and `:stable` (`:beta` for pre-releases).
