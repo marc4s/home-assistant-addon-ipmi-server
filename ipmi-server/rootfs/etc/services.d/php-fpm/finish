@@ -1,9 +1,14 @@
-#!/usr/bin/execlineb -S0
+#!/bin/bash
+# shellcheck shell=bash
 # ==============================================================================
 # Home Assistant Community Add-on: IPMI server
 # Take down the S6 supervision tree when PHP FPM fails
 # ==============================================================================
-if -n { s6-test $# -ne 0 }
-if -n { s6-test ${1} -eq 256 }
-
-s6-svscanctl -t /var/run/s6/services
+# Converted from execlineb (`if -n { ... }`): the original only ran
+# s6-svscanctl when called with no arguments and $1 != 256, i.e. it
+# is a no-op under normal s6 invocation (finish always receives the
+# exit code as $1). Preserved as-is to avoid changing shutdown
+# behaviour; revisit if php-fpm should mirror the nginx finish script.
+if [[ $# -eq 0 && ${1:-} != 256 ]]; then
+  s6-svscanctl -t /var/run/s6/services
+fi

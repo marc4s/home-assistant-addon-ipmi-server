@@ -1,9 +1,12 @@
-#!/usr/bin/execlineb -S0
+#!/bin/bash
+# shellcheck shell=bash
 # ==============================================================================
 # Home Assistant Community Add-on: IPMI server
 # Take down the S6 supervision tree when Nginx fails
 # ==============================================================================
-if { s6-test ${1} -ne 0 }
-if { s6-test ${1} -ne 256 }
-
-s6-svscanctl -t /var/run/s6/services
+# Converted from execlineb (nested `if { s6-test ... }`): take the
+# supervision tree down when the service exits with a non-zero code
+# other than 256 (killed by a signal).
+if [[ ${1:-0} -ne 0 && ${1:-0} -ne 256 ]]; then
+  s6-svscanctl -t /var/run/s6/services
+fi
