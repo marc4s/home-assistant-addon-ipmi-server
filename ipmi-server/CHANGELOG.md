@@ -1,5 +1,6 @@
 ## Unreleased
 
+- Fix image build: Alpine 3.24 dropped `nginx 1.30.8` / `php84 8.4.28` (now `1.30.9` / `8.4.29`), so the `~` pins no longer matched (`~` is a prefix match, not a minimum). Bumped to `nginx~1.30.9` / `php84*~8.4.29`
 - Sync with upstream `v2.7.10` (per-type SDR fallback incl. `Other`, crash-aware cipher handling, PHP 8.4.28, unpinned Alpine rebuilds)
 - Fix malformed `key: value` parsing in `extractValuesFromResults` and DCMI power reading: split on the first `:` only and guard missing elements, so BMC output with extra colons or a missing value no longer warns / yields null. Re-applied from this fork's pre-sync fix (`3df5d4c`); upstream `2.7.10` still unpacked an unlimited `explode(':')`
 - Drop the verbose debug logging added pre-sync: it dumped raw query params / headers / commands (including secrets) into the `debug` response field

@@ -77,16 +77,16 @@ RUN apk update && \
 # since Alpine drops older -rN builds from the repo.
 # hadolint ignore=DL3018
 RUN apk add --no-cache \
-        nginx~1.30.8 \
-        php84~8.4.28 \
-        php84-fpm~8.4.28 \
-        php84-openssl~8.4.28 \
-        php84-ctype~8.4.28 \
-        php84-session~8.4.28 \
-        php84-tokenizer~8.4.28 \
-        php84-opcache~8.4.28 \
-        php84-iconv~8.4.28 \
-        php84-xml~8.4.28 && \
+        nginx~1.30.9 \
+        php84~8.4.29 \
+        php84-fpm~8.4.29 \
+        php84-openssl~8.4.29 \
+        php84-ctype~8.4.29 \
+        php84-session~8.4.29 \
+        php84-tokenizer~8.4.29 \
+        php84-opcache~8.4.29 \
+        php84-iconv~8.4.29 \
+        php84-xml~8.4.29 && \
     mkdir -p /app/cache /app/var/cache/prod /app/var/log /var/tmp/nginx && \
     chmod -R 777 /app/var/
 
@@ -102,8 +102,8 @@ COPY --from=composer_stage /usr/bin/composer /usr/bin/composer
 # Install app dependencies and clean up
 # hadolint ignore=DL3018
 RUN apk add --no-cache \
-        php84-phar~8.4.28 \
-        php84-mbstring~8.4.28 && \
+        php84-phar~8.4.29 \
+        php84-mbstring~8.4.29 && \
     php84 /usr/bin/composer --working-dir /app install && \
     rm -rf /app/var/cache/* && \
     apk del \
