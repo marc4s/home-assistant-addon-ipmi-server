@@ -22,6 +22,9 @@ on:
 
 jobs:
   workflows:
+    permissions:
+      contents: read
+      packages: write
     uses: hassio-addons/workflows/.github/workflows/addon-deploy.yaml@main
     with:
       repository: home-assistant-addon-ipmi-server

@@ -9,4 +9,6 @@ on:
 
 jobs:
   workflows:
+    permissions:
+      issues: write
     uses: hassio-addons/workflows/.github/workflows/labels.yaml@main

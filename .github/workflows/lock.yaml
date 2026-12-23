@@ -9,4 +9,7 @@ on:
 
 jobs:
   workflows:
+    permissions:
+      issues: write
+      pull-requests: write
     uses: hassio-addons/workflows/.github/workflows/lock.yaml@main
