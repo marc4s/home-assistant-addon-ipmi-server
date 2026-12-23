@@ -36,8 +36,7 @@ This repository ships the add-on from a single folder (`ipmi-server`) on a singl
 
 ### Step C: Automation
 
-- **Deploy** builds the add-on images (amd64, aarch64) and tags them `:X.Y.Z` and `:stable` (`:beta` for pre-releases).
-- **Build Standalone Image** publishes `ghcr.io/ateodorescu/ipmi-server-standalone` for the `vX.Y.Z` tag.
+- **Deploy** builds the add-on images (amd64, aarch64) and tags them `:X.Y.Z` and `:stable` (`:beta` for pre-releases). This fork publishes `ghcr.io/marc4s/ipmi-server/{arch}` and has no standalone image.
 
 There is no post-release step: leave `version` at the released semver.
 

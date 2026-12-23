@@ -647,7 +647,8 @@ class IpmiController
             // If extra contains multiple arguments, parse them properly
             $extraArgs = str_getcsv($extra, ' ', '"', '');
             foreach ($extraArgs as $arg) {
-                if (!empty($arg)) {
+                $arg = trim($arg);
+                if ($arg !== '') {
                     $cmd[] = $arg;
                 }
             }
@@ -745,8 +746,12 @@ class IpmiController
         if (!empty($results)) {
             foreach ($results as $result) {
                 if (!empty($result)) {
-                    $values = array_map('trim', explode(':', $result));
-                    [$description, $value] = $values;
+                    // Limit to 2 parts: values may themselves contain ':'.
+                    // Unpacking an unlimited explode() warns / yields null on
+                    // lines with no second element or extra colons.
+                    $values = array_map('trim', explode(':', $result, 2));
+                    $description = $values[0] ?? '';
+                    $value = $values[1] ?? '';
 
                     if (!empty($value)) {
                         $data[$this->generateId($description)] = $value;
@@ -1180,9 +1185,9 @@ class IpmiController
                                 continue;
                             }
 
-                            $values = array_map('trim', explode(':', $result));
-                            $description = $values[0];
-                            $value = $values[1];
+                            $values = array_map('trim', explode(':', $result, 2));
+                            $description = $values[0] ?? '';
+                            $value = $values[1] ?? '';
                             $value = trim(str_replace('Watts', '', $value));
                             $extract = true;
                         } else if (str_contains($result, 'Seconds')) {

@@ -6,17 +6,17 @@ Guidance for AI agents working in this repository.
 
 Home Assistant add-on repository that ships an **IPMItool HTTP server**. The server wraps `ipmitool`, exposes JSON endpoints, and is consumed by the companion integration [home-assistant-ipmi](https://github.com/ateodorescu/home-assistant-ipmi).
 
-Two deployables share the same Symfony app:
+Fork of [ateodorescu/home-assistant-addons](https://github.com/ateodorescu/home-assistant-addons) at `v2.7.10`, synced via `upstream`. This fork ships only the Home Assistant add-on — no standalone image.
 
-| Path                      | Purpose                                                           |
-| ------------------------- | ----------------------------------------------------------------- |
-| `ipmi-server/`            | Home Assistant add-on (hassio-addons base 21, s6, nginx, PHP-FPM) |
-| `ipmi-server-standalone/` | Standalone Docker image (php-fpm-alpine + supervisor + nginx)     |
+| Path           | Purpose                                                           |
+| -------------- | ----------------------------------------------------------------- |
+| `ipmi-server/` | Home Assistant add-on (hassio-addons base 21, s6, nginx, PHP-FPM) |
 
-Published images:
+Published image:
 
-- Add-on: `ghcr.io/ateodorescu/ipmi-server/{arch}`
-- Standalone: `ghcr.io/ateodorescu/ipmi-server-standalone` (`linux/amd64`, `linux/arm64`)
+- Add-on: `ghcr.io/marc4s/ipmi-server/{arch}`
+
+`ipmitool` is built from source in the add-on `Dockerfile` (upstream 1.8.19, IANA patch, `lanplus` verified at build time). Do not switch this fork to the Alpine `ipmitool` package — that variant lives in the separate `home-assistant-addon-ipmi-server-native` repo.
 
 ## Backward compatibility (mandatory)
 
@@ -48,10 +48,6 @@ If a change cannot be made without breaking existing clients, do not ship it.
 │   └── rootfs/
 │       ├── app/                 # Symfony 6.3 application (source of truth for API)
 │       └── etc/                 # nginx, php-fpm, s6 service run scripts
-└── ipmi-server-standalone/
-    ├── Dockerfile               # Copies `ipmi-server/rootfs/app` into image
-    ├── nginx.conf
-    └── supervisord.conf
 ```
 
 ## Application stack
@@ -96,7 +92,7 @@ Responses are JSON. The HA integration depends on this shape **and** on the mean
 - Routes live in `config/routes.yaml`; wire new endpoints there and in `IpmiController`.
 - Do not vendor-commit `ipmi-server/rootfs/app/vendor/`.
 - Pin nginx/apk package versions carefully in the add-on `Dockerfile` (HA VM installs have broken on unpinned nginx before). Pin by upstream version with `~X.Y.Z`, not an exact `=X.Y.Z-rN`: Alpine keeps only the latest `-rN` of a stable-branch package, so exact pins vanish and break the build.
-- Standalone image must stay in sync with app changes under `ipmi-server/rootfs/app` (it copies that tree).
+- This fork has no standalone image; all app changes live under `ipmi-server/rootfs/app`.
 
 ## YAML / yamllint / Prettier
 
@@ -140,7 +136,6 @@ There is no test suite checked in yet (`App\Tests\` is reserved in Composer). If
 
 - CI: `.github/workflows/ci.yaml` → local lint jobs (app linter with `community: false`, Hadolint, Shellcheck, YAMLLint via `.yamllint`, Prettier, JSON lint). It replaces the shared `hassio-addons` addon CI, whose community linter requires `version: "dev"` and does not fit this single-branch repo.
 - Deploy add-on: `.github/workflows/deploy.yaml` on release (tags `:X.Y.Z` and `:stable`) / successful CI on `main` (tags `:edge` and `:<sha>`)
-- Standalone image: `.github/workflows/docker-standalone.yaml` on `main` and `v*` tags (`linux/amd64` + `linux/arm64`; native ARM runner)
 
 Full workflow: `RELEASING.md`. Agents must follow the **version** rules below.
 

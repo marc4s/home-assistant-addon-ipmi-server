@@ -1,3 +1,9 @@
+## Unreleased
+
+- Sync with upstream `v2.7.10` (per-type SDR fallback incl. `Other`, crash-aware cipher handling, PHP 8.4.28, unpinned Alpine rebuilds)
+- Fix malformed `key: value` parsing in `extractValuesFromResults` and DCMI power reading: split on the first `:` only and guard missing elements, so BMC output with extra colons or a missing value no longer warns / yields null. Re-applied from this fork's pre-sync fix (`3df5d4c`); upstream `2.7.10` still unpacked an unlimited `explode(':')`
+- Drop the verbose debug logging added pre-sync: it dumped raw query params / headers / commands (including secrets) into the `debug` response field
+
 ## 2.7.10
 
 - Fix add-on image build: Alpine 3.24 dropped OpenSSL `3.5.9-r1` (now `3.5.10`), so the exact pin failed with "unable to select packages" and no 2.7.9 add-on images were published. musl/OpenSSL are now upgraded to the current Alpine build, and `nginx`/`php84*` are pinned by upstream version (`~1.30.8`, `~8.4.28`) so Alpine rebuilds (`-rN`) no longer break the build

@@ -17,13 +17,13 @@ It lets you monitor sensors and control power on supported machines, including w
 ## Installation
 
 1. Add this repository in Home Assistant:  
-   `https://github.com/ateodorescu/home-assistant-addons`
+   `https://github.com/marc4s/home-assistant-addon-ipmi-server`
 2. Install **IPMItool server** from the add-on store.
 3. Start the add-on.
 
 No extra configuration is required for basic use.
 
-If you run Home Assistant in Linux/Docker **without HAOS** (including aarch64 / Raspberry Pi), deploy the standalone image instead — see [ipmi-server-standalone/README.md](../ipmi-server-standalone/README.md).
+This fork ships only the Home Assistant add-on (no standalone image).
 
 ## Usage
 
