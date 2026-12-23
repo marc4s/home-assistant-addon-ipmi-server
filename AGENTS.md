@@ -134,30 +134,28 @@ There is no test suite checked in yet (`App\Tests\` is reserved in Composer). If
 
 ## CI / release
 
-- CI: `.github/workflows/ci.yaml` → local lint jobs (app linter with `community: false`, Hadolint, Shellcheck, YAMLLint via `.yamllint`, Prettier, JSON lint). It replaces the shared `hassio-addons` addon CI, whose community linter requires `version: "dev"` and does not fit this single-branch repo.
-- Deploy add-on: `.github/workflows/deploy.yaml` on release (tags `:X.Y.Z` and `:stable`) / successful CI on `main` (tags `:edge` and `:<sha>`)
+- CI: `.github/workflows/ci.yaml` → shared `hassio-addons/workflows` `addon-ci.yaml@main` (app linter `community: true`, Hadolint, Shellcheck, YAMLLint, Prettier, zizmor, per-arch build test).
+- Deploy: `.github/workflows/deploy.yaml` → shared `addon-deploy.yaml@main` (GHCR build/push + multi-arch manifest; `edge` on `main`, `stable`/`beta` on releases). Requires a `DISPATCH_TOKEN` secret (PAT, repo scope). Single-repo layout: all repository inputs point at this repo.
+
+Known issue: the shared CI Shellcheck job checks the execline `services.d/*/finish` scripts as bash and fails (parse errors). The local-pipeline branch (`sync/upstream-2.7.10`) ignores `finish` instead. Do not "fix" this by editing finish scripts without testing s6 shutdown behaviour.
 
 Full workflow: `RELEASING.md`. Agents must follow the **version** rules below.
 
 ### Add-on `version` in `ipmi-server/config.yaml`
 
-Home Assistant Supervisor reads this field from `main`: it is the version shown in the add-on store **and** the image tag it pulls (`<image>:<version>`, see `image:` in `config.yaml`). It is not rewritten by CI.
-
-`main` always carries the **latest released semver** (e.g. `"2.7.7"`). Never set it to `"dev"`: no `:dev` image is published, so users would be offered a version that cannot be pulled. Pushes to `main` only publish `:edge`/`:<sha>` images and never overwrite a released tag.
+`main` always carries `version: "dev"` — the shared app linter (`community: true`) rejects any other value, and the real version is only set by a GitHub release tag. `IpmiController::ADDON_VERSION` keeps the last released semver (it is app-reported metadata, not the Supervisor version).
 
 **Release checklist (agents):**
 
-1. Update `ipmi-server/CHANGELOG.md` for the release.
-2. Set `version: "X.Y.Z"` in `ipmi-server/config.yaml` **and** update `ADDON_VERSION` in `ipmi-server/rootfs/app/src/Controller/IpmiController.php` to the same semver (exposed in API responses and the web UI). Do this in the release commit, not in feature PRs.
+1. Update `ipmi-server/CHANGELOG.md` for the release (move `Unreleased` under `## X.Y.Z`).
+2. Update `ADDON_VERSION` in `ipmi-server/rootfs/app/src/Controller/IpmiController.php`. Do **not** change `config.yaml` `version` from `"dev"`.
 3. Commit and push to `main`.
 4. Publish a GitHub release:
-   - **Tag:** `vX.Y.Z` (with a leading `v`, e.g. `v2.6.0` — **not** bare `2.6.0`; must match config semver).
-   - **Title:** `home-assistant-addons vX.Y.Z` (e.g. `home-assistant-addons v2.6.0`).
+   - **Tag:** `vX.Y.Z` (with a leading `v`, e.g. `v2.6.0` — **not** bare `2.6.0`).
+   - **Title:** `home-assistant-addons vX.Y.Z`.
    - **Description:** include the changes for this version (copy from the new `CHANGELOG.md` section).
    - Leave pre-release unchecked for stable releases.
-5. Leave `version` at the released semver afterwards. There is no reset step.
-
-Keep `config.yaml` `version` and `IpmiController::ADDON_VERSION` in sync whenever bumping for a release.
+5. Deploy builds `:X.Y.Z` and `:stable` (pre-releases: `:beta`). There is no post-release version reset.
 
 ## Security & secrets
 

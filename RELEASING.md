@@ -1,50 +1,50 @@
-# Add-on Release Workflow (Single Folder)
+# Add-on Release Workflow (Shared hassio-addons Pipeline)
 
-This repository ships the add-on from a single folder (`ipmi-server`) on a single branch (`main`). Home Assistant Supervisor reads `ipmi-server/config.yaml` from `main`, so its `version` field is what users see in the add-on store **and** the image tag Supervisor pulls.
+This repository uses the Home Assistant (hassio-addons) shared workflows:
 
-`main` therefore always carries the **latest released version**. Never set it to `"dev"`: no `:dev` image is published, so users would be offered a version that cannot be installed.
+- CI: `.github/workflows/ci.yaml` → `hassio-addons/workflows/.github/workflows/addon-ci.yaml@main`
+- Deploy: `.github/workflows/deploy.yaml` → `hassio-addons/workflows/.github/workflows/addon-deploy.yaml@main`
+
+Deploy builds and pushes `ghcr.io/marc4s/ipmi-server/{arch}` for `amd64` and `aarch64` and creates the
+multi-arch manifest. It needs a `DISPATCH_TOKEN` secret (personal access
+token with `repo` scope) in this repo's Settings → Secrets and variables →
+Actions. All three repository inputs point at this repo (single-repo
+layout), so the publish jobs dispatch `update` events to this repo itself
+rather than to separate `repository` / `repository-edge` / `repository-beta`
+repos.
+
+`ipmi-server/config.yaml` on `main` always carries `version: "dev"`: the shared
+app linter (`community: true`) rejects any other value. The real version
+comes from the GitHub release tag. `IpmiController::ADDON_VERSION` keeps the
+last released semver.
 
 ---
 
 ## 1. Development
 
-- Push code changes to `main` (directly or via pull requests).
-- Leave `version` in `ipmi-server/config.yaml` at the last released semver.
-- CI on `main` builds images tagged `:edge` and `:<short-sha>`. Released tags (`:X.Y.Z`, `:stable`) are never overwritten.
-
----
+- Push to `main` (or open a PR). CI lints and builds both architectures
+  without pushing.
+- Successful CI on `main` triggers Deploy: images tagged `:edge` and
+  `:<short-sha>`. Released tags are never overwritten.
 
 ## 2. Release
 
-### Step A: Update the version
+1. Move the `Unreleased` section in `ipmi-server/CHANGELOG.md` under
+   `## X.Y.Z` and update `ADDON_VERSION` in
+   `ipmi-server/rootfs/app/src/Controller/IpmiController.php`. Do not change
+   `config.yaml` `version` from `"dev"`.
+2. Commit and push to `main`.
+3. Publish a GitHub release: tag `vX.Y.Z` (leading `v`), title
+   `home-assistant-addons vX.Y.Z`, description from the new CHANGELOG
+   section. Leave "pre-release" unchecked for stable releases.
+4. Deploy builds `:X.Y.Z` and `:stable` (`:beta` for pre-releases).
 
-1. Add a section for the new version to `ipmi-server/CHANGELOG.md`.
-2. Set `version: "X.Y.Z"` in `ipmi-server/config.yaml`.
-3. Set `ADDON_VERSION` in `ipmi-server/rootfs/app/src/Controller/IpmiController.php` to the same version.
-4. **Commit and push** to `main`.
+There is no post-release step.
 
-### Step B: Create a GitHub release
+## Known issue
 
-1. Go to **Releases** > **Draft a new release**.
-2. **Tag:** `vX.Y.Z` (must match the version in `config.yaml`).
-3. **Title:** `home-assistant-addons vX.Y.Z`.
-4. **Description:** copy the new `CHANGELOG.md` section.
-5. **Pre-release checkbox:**
-   - **Leave UNCHECKED** for a **stable** release (notifies everyone).
-   - **Check it** for a **beta** release, e.g. `X.Y.Zb1` (notifies only Advanced Mode users).
-6. Click **Publish release**.
-
-### Step C: Automation
-
-- **Deploy** builds the add-on images (amd64, aarch64) and tags them `:X.Y.Z` and `:stable` (`:beta` for pre-releases). This fork publishes `ghcr.io/marc4s/ipmi-server/{arch}` and has no standalone image.
-
-There is no post-release step: leave `version` at the released semver.
-
----
-
-## Summary
-
-| Version in config | GitHub release type | User experience                                     |
-| :---------------- | :------------------ | :-------------------------------------------------- |
-| **"2.1.0b1"**     | **Pre-release**     | Notifies users with **Advanced Mode** enabled.      |
-| **"2.1.0"**       | **Latest release**  | **Notifies all users** that an update is available. |
+The shared CI Shellcheck job checks the execline `services.d/*/finish`
+scripts as bash and fails with parse errors. Until that is fixed upstream
+or the finish scripts are converted (and s6 shutdown behaviour tested),
+expect the Shellcheck job to be red. The `sync/upstream-2.7.10` branch
+keeps the local CI, which ignores `finish`.
